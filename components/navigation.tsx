@@ -8,6 +8,7 @@ const links = [
   { href: "/", label: "Home", isActive: (p: string) => p === "/" },
   { href: "/resume", label: "Resume", isActive: (p: string) => p === "/resume" },
   { href: "/portfolio", label: "Portfolio", isActive: (p: string) => p.startsWith("/portfolio") },
+  { href: "/l-and-d", label: "L&D", isActive: (p: string) => p.startsWith("/l-and-d") },
 ]
 
 export function Navigation() {
