@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIGeo interview review</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Neobrutalism tokens: yellow #FDC800, violet #432DD7, green #16A34A, amber #D97706, red #DC2626, surface #FBFBF9, ink #1C293C. Scale 13/15/17/21/27/35, spacing 4/8/12/16/24/32. Thick ink borders, hard offset shadows, no blur. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#141d2b);--pane:light-dark(#ffffff,#1c293c);--ink:light-dark(#1c293c,#fbfbf9);--mut:light-dark(#46556b,#b8c2d0);--bd:light-dark(#1c293c,#05080d);--sh:4px 4px 0 var(--bd);--y:#fdc800;--v:#432dd7;--gr:#16a34a;--am:#d97706;--rd:#dc2626;--nv:#1c293c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;line-height:1.1}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px "JetBrains Mono",ui-monospace,monospace}html{scroll-padding-top:88px;scroll-behavior:smooth}
+a{color:inherit}:focus-visible{outline:3px solid var(--v);outline-offset:3px}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+[data-g=ep]{--g:var(--v);--gt:#fff}[data-g=iac]{--g:var(--y);--gt:#1c293c}[data-g=nw]{--g:var(--gr);--gt:#1c293c}[data-g=id]{--g:var(--rd);--gt:#fff}[data-g=ob]{--g:var(--am);--gt:#1c293c}[data-g=sa]{--g:#5b6b82;--gt:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:32px;padding-top:32px;padding-bottom:32px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);gap:24px}}
+.hero h1{font-size:clamp(35px,6vw,56px);font-weight:900;letter-spacing:-.02em;max-width:12ch}
+.hero h1 span{background:var(--y);color:#1c293c;border:3px solid var(--bd);box-shadow:var(--sh);padding:0 8px;display:inline-block;margin-top:8px}
+.hero .lede{font-size:17px;max-width:52ch;margin:24px 0}
+.fwbox{border:3px solid var(--bd);box-shadow:var(--sh);background:var(--pane);padding:16px;max-width:560px}
+.fwbox h3{font-size:15px;font-weight:800;margin-bottom:12px}
+.fw{display:flex;flex-wrap:wrap;gap:8px}
+.fw div{border:2px solid var(--bd);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--mut);background:var(--bg)}
+.fw b{display:block;font-size:17px;font-weight:800;color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin-top:16px;max-width:52ch}
+.core{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;height:clamp(360px,54vh,520px)}
+.ticks{display:flex;flex-direction:column;justify-content:space-between;font:600 13px "JetBrains Mono",monospace;color:var(--mut);text-align:right;padding-right:4px}
+.col{display:flex;flex-direction:column;border:3px solid var(--bd);border-radius:24px;overflow:hidden;box-shadow:6px 6px 0 var(--bd)}
+.col a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 16px;text-decoration:none;color:var(--gt);background:var(--g);border-top:3px solid var(--bd);min-height:32px;transition:padding-left .12s}
+.col a:first-child{border-top:0}
+.col a:hover{padding-left:24px}
+.col a span{font-weight:700;font-size:17px}
+.col a b{font-size:27px;font-weight:900}
+.col a.sm b{font-size:17px}.col a.sm span{font-size:15px}
+.cap2{font-size:13px;color:var(--mut);margin:12px 0 0 52px}
+</style>
+<header class="w hero">
+<div>
+<h1>AIGeo technical <span>interview review</span></h1>
+<p class="lede">Follow each transaction from start to finish: what starts it, which systems talk, how they talk, the expected outcome and where it fails.</p>
+<div class="fwbox"><h3>Answer every question in this order</h3>
+<div class="fw"><div><b>What</b>it is</div><div><b>How</b>it flows</div><div><b>Why</b>it exists</div><div><b>Failure</b>points</div><div><b>Scale</b>at fleet size</div></div></div>
+<p class="note"><a href="/l-and-d" style="font-weight:800">Back to L&amp;D</a></p>
+<p class="note">Configurations are representative, not confirmed AIGeo architecture. Staff description adapted to a Senior interview.</p>
+</div>
+<div>
+<div class="core" aria-label="Study time by area, drawn as a drill core">
+<div class="ticks"><span>0%</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+<div class="col">
+<a href="#mac" data-g="ep" style="flex:25"><span>Endpoint</span><b>25%</b></a>
+<a href="#tf" data-g="iac" style="flex:25"><span>Terraform and CI/CD</span><b>25%</b></a>
+<a href="#core" data-g="nw" style="flex:20"><span>Networking</span><b>20%</b></a>
+<a href="#iam" data-g="id" style="flex:15"><span>Identity and security</span><b>15%</b></a>
+<a href="#obs" data-g="ob" style="flex:10" class="sm"><span>Observability</span><b>10%</b></a>
+<a href="#gws" data-g="sa" style="flex:5" class="sm"><span>SaaS and AI</span><b>5%</b></a>
+</div>
+</div>
+<p class="cap2">Suggested study time. Tap a layer to jump to it.</p>
+</div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--y);border-block:3px solid var(--bd)}
+.bar .w{display:flex;gap:12px;align-items:center;padding-top:12px;padding-bottom:12px}
+.bar input{font:16px Inter,sans-serif;padding:10px 14px;border:3px solid #1c293c;border-radius:8px;background:#fff;color:#1c293c;flex:1;min-height:48px;box-shadow:3px 3px 0 #1c293c}
+.bar button,.cp{font:800 15px Inter,sans-serif;min-height:48px;padding:0 16px;border-radius:8px;border:3px solid #1c293c;background:var(--v);color:#fff;cursor:pointer;box-shadow:3px 3px 0 #1c293c;transition:transform .08s,box-shadow .08s}
+.bar button:hover,.cp:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1c293c}
+.bar button:active,.cp:active{transform:translate(3px,3px);box-shadow:0 0 0 #1c293c}
+.lay{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding-top:32px;padding-bottom:32px}
+.rail{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 112px);overflow:auto;display:flex;flex-direction:column;gap:4px;padding:4px 8px 8px 0}
+.rail a{display:flex;gap:8px;align-items:center;text-decoration:none;font-size:15px;font-weight:600;padding:8px 12px;border:2px solid transparent;border-radius:8px}
+.rail a i{width:12px;height:12px;border:2px solid var(--bd);background:var(--g,var(--pane));flex:none}
+.rail a:hover{border-color:var(--bd)}
+.rail a.on{background:var(--pane);border-color:var(--bd);box-shadow:3px 3px 0 var(--bd)}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr);gap:16px}.rail{position:static;flex-direction:row;overflow-x:auto;max-height:none;padding:4px 4px 8px}.rail a{flex:none;border-color:var(--bd);background:var(--pane);min-height:44px}.bar{position:static}}
+section{margin:0 0 32px}
+section>h2{font-size:clamp(21px,3vw,27px);font-weight:900;margin:0 0 16px;display:flex;gap:12px;align-items:center}
+section>h2::before{content:"";width:20px;height:20px;border:3px solid var(--bd);background:var(--g,var(--pane));flex:none}
+details{background:var(--pane);border:3px solid var(--bd);border-radius:12px;box-shadow:var(--sh);margin:0 0 16px;overflow:hidden}
+summary{cursor:pointer;padding:12px 16px;font-weight:800;font-size:17px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:48px;background:var(--g,var(--pane));color:var(--gt,var(--ink))}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Open";margin-left:auto;font-size:13px;font-weight:800;border:2px solid currentColor;border-radius:4px;padding:0 8px}
+details[open] summary{border-bottom:3px solid var(--bd)}
+details[open] summary::after{content:"Close"}
+summary small{font-weight:500;font-size:15px}
+.bd{padding:16px 16px 24px}
+.bd h4{font-size:15px;font-weight:800;margin:24px 0 8px}
+.bd>h4:first-child{margin-top:4px}
+.bd p{margin:8px 0;max-width:72ch}
+ol.f{list-style:none;padding:0;margin:8px 0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+ol.f li{counter-increment:s;position:relative;padding:8px 8px 8px 40px;font-size:15px;line-height:1.35;background:var(--bg);border:2px solid var(--bd);border-radius:8px}
+ol.f li::before{content:counter(s);position:absolute;left:6px;top:6px;width:24px;height:24px;display:grid;place-items:center;font:800 13px Inter,sans-serif;background:var(--g,var(--y));color:var(--gt,#1c293c);border:2px solid var(--bd);border-radius:50%}
+dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);margin:8px 0;font-size:15px;border:2px solid var(--bd);border-radius:8px;overflow:hidden}
+dt,dd{padding:8px 12px;border-bottom:2px solid var(--bd)}
+dt:last-of-type,dd:last-of-type{border-bottom:0}
+dt{font-weight:800;background:var(--bg);border-right:2px solid var(--bd)}dd{margin:0}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dt{border-right:0;border-bottom:0}}
+ul.t{margin:8px 0;padding-left:24px;font-size:15px}ul.t li{margin:4px 0}
+.key{margin-top:16px;padding:12px 16px;background:var(--y);color:#1c293c;border:3px solid var(--bd);border-radius:8px;box-shadow:var(--sh);font-weight:700;max-width:72ch}
+pre{background:#1c293c;color:#fbfbf9;border:3px solid var(--bd);border-radius:8px;padding:16px;padding-top:56px;margin:8px 0;position:relative}
+pre code{font-size:13px}
+.cp{position:absolute;top:8px;right:8px;min-height:36px;font-size:13px;padding:0 12px;background:var(--y);color:#1c293c}
+table{border-collapse:separate;border-spacing:0;font-size:15px;width:100%;margin:8px 0;border:2px solid var(--bd);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:2px solid var(--bd);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:800;background:var(--bg)}
+.hide{display:none!important}.nores{display:none;font-weight:700;border:3px solid var(--bd);background:var(--pane);padding:12px 16px;border-radius:8px}
+#check ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+#check label{display:flex;gap:12px;align-items:center;background:var(--pane);border:2px solid var(--bd);border-radius:8px;padding:12px;min-height:48px;cursor:pointer;font-size:15px;font-weight:600}
+#check label:has(input:checked){background:var(--gr);color:#1c293c;box-shadow:3px 3px 0 var(--bd)}
+#check input{width:20px;height:20px;accent-color:var(--v);flex:none}
+.prog{display:flex;gap:16px;align-items:center;margin:0 0 16px}
+.prog div{flex:1;height:24px;background:var(--pane);border:3px solid var(--bd);border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gr);border-right:3px solid var(--bd);transition:width .2s}
+.prog b{font-size:21px;font-weight:900}
+#refs ul{padding-left:24px}#refs li{margin:8px 0;overflow-wrap:anywhere;font-weight:600}
+footer{background:var(--nv);color:#fbfbf9;border-top:3px solid var(--bd);padding:24px 0 32px;font-size:15px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:8px 12px;border-bottom:2px solid var(--bd)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<div class="bar"><div class="w">
+<input id="q" type="search" placeholder="Search a term, like ACS, drift or APNs" aria-label="Search topics">
+<button id="ex" type="button">Open all</button>
+</div></div>
+<div class="w lay">
+<nav class="rail scroll" aria-label="Sections">
+<a href="#core" data-g="nw"><i></i>Core three</a>
+<a href="#iam" data-g="id"><i></i>Identity</a>
+<a href="#mac" data-g="ep"><i></i>macOS</a>
+<a href="#win" data-g="ep"><i></i>Windows</a>
+<a href="#deploy" data-g="ep"><i></i>App deployment</a>
+<a href="#pki" data-g="id"><i></i>PKI and TLS</a>
+<a href="#zt" data-g="id"><i></i>Zero Trust</a>
+<a href="#tf" data-g="iac"><i></i>Terraform</a>
+<a href="#git" data-g="iac"><i></i>Git and CI/CD</a>
+<a href="#auto" data-g="ob"><i></i>Automation</a>
+<a href="#obs" data-g="ob"><i></i>Observability</a>
+<a href="#patch" data-g="ep"><i></i>Patching</a>
+<a href="#gws" data-g="sa"><i></i>Google Workspace</a>
+<a href="#saas" data-g="sa"><i></i>SaaS licenses</a>
+<a href="#mcp" data-g="sa"><i></i>AI and MCP</a>
+<a href="#net" data-g="nw"><i></i>Remote sites</a>
+<a href="#eco" data-g="nw"><i></i>Ecosystem</a>
+<a href="#check"><i></i>Checklist</a>
+<a href="#refs"><i></i>Sources</a>
+</nav>
+<main>
+<p class="nores" id="nr">No topics match that search.</p>
+
+<section id="core" data-g="nw">
+<h2>The core three walkthroughs</h2>
+
+<details open>
+<summary>OSI model <small>What happens when you open a web page</small></summary>
+<div class="bd">
+<p><b>Scenario:</b> Open Chrome on a MacBook and go to https://slack.com.</p>
+<h4>Layers</h4>
+<table class="stack"><thead><tr><th>Layer</th><th>Examples</th><th>Job here</th></tr></thead><tbody>
+<tr><td>7 Application</td><td>HTTP, DNS</td><td>Resolves hostname, builds the request</td></tr>
+<tr><td>6 Presentation</td><td>TLS, encoding</td><td>Encrypts application data</td></tr>
+<tr><td>5 Session</td><td>Session management</td><td>Manages the communication session</td></tr>
+<tr><td>4 Transport</td><td>TCP port 443</td><td>Reliable delivery</td></tr>
+<tr><td>3 Network</td><td>IP, routing</td><td>Routes packets</td></tr>
+<tr><td>2 Data link</td><td>MAC, Ethernet, Wi-Fi</td><td>Local frames</td></tr>
+<tr><td>1 Physical</td><td>Radio, electrical, fiber</td><td>Bits</td></tr>
+</tbody></table>
+<h4>Chronological flow</h4>
+<ol class="f"><li>Wi-Fi association</li><li>DHCP if needed</li><li>DNS unless cached</li><li>IP routing</li><li>ARP for next-hop MAC</li><li>TCP handshake (SYN, SYN-ACK, ACK)</li><li>TLS handshake</li><li>HTTP GET</li><li>HTTP response</li><li>Browser renders HTML, CSS, JS</li></ol>
+<h4>Encapsulation</h4>
+<ol class="f"><li>Application data</li><li>TCP segment</li><li>IP packet</li><li>Ethernet frame</li><li>Physical bits</li></ol>
+<p>The receiver reverses the order.</p>
+<h4>Troubleshooting by symptom</h4>
+<table class="stack"><thead><tr><th>Symptom</th><th>Likely area</th></tr></thead><tbody>
+<tr><td>No Wi-Fi</td><td>L1 / L2</td></tr>
+<tr><td>169.254.x.x address</td><td>DHCP failed</td></tr>
+<tr><td>Gateway unreachable</td><td>L2 / L3</td></tr>
+<tr><td>Hostname fails, IP works</td><td>DNS</td></tr>
+<tr><td>TCP timeout</td><td>Routing, firewall, transport</td></tr>
+<tr><td>Certificate warning</td><td>TLS, trust store, clock</td></tr>
+<tr><td>403</td><td>Authorization</td></tr>
+<tr><td>503</td><td>Service availability</td></tr>
+</tbody></table>
+<p class="key">DHCP gets you on the network. DNS finds the destination. IP routes you there. TCP sets up reliable delivery. TLS secures it. HTTP requests content. OSI is conceptual; HTTP/3 runs on QUIC over UDP.</p>
+</div>
+</details>
+
+<details>
+<summary>Okta SSO <small>Logging into Slack via Okta (SAML)</small></summary>
+<div class="bd">
+<h4>SP-initiated SAML flow</h4>
+<ol class="f"><li>Employee opens Slack (SP)</li><li>Browser redirected to Okta (IdP) with SAML AuthnRequest</li><li>Okta checks session, prompts MFA if policy requires</li><li>Okta evaluates app assignment and policy</li><li>Okta issues signed SAML response</li><li>Browser POSTs response to Slack ACS URL</li><li>Slack validates signature, audience, expiry, conditions</li><li>Slack maps account or provisions via JIT</li><li>Slack session created</li></ol>
+<h4>Inside the assertion</h4>
+<p>Issuer, subject / NameID, audience, attributes, signature. Slack verifies the signature with Okta's public signing certificate configured on the Slack side. Okta never sends the user's password to Slack.</p>
+<h4>OIDC version of the same login</h4>
+<ol class="f"><li>Redirect to Okta</li><li>Authenticate</li><li>Authorization code returned</li><li>App exchanges code for tokens</li><li>App validates ID token</li><li>App session</li></ol>
+<h4>SCIM sits beside SAML</h4>
+<p>SCIM creates the account before first login and deactivates it after termination. SAML only handles the login itself.</p>
+<h4>Troubleshooting</h4>
+<table class="stack"><thead><tr><th>Error area</th><th>Check</th></tr></thead><tbody>
+<tr><td>Okta login</td><td>MFA, account status</td></tr>
+<tr><td>Not assigned</td><td>Groups, policy</td></tr>
+<tr><td>Signature</td><td>Signing certificate</td></tr>
+<tr><td>Audience</td><td>Entity ID</td></tr>
+<tr><td>Destination</td><td>ACS URL</td></tr>
+<tr><td>Wrong user</td><td>NameID format, attribute mapping</td></tr>
+<tr><td>No account</td><td>SCIM or JIT</td></tr>
+<tr><td>Expired</td><td>Clock skew, validity window</td></tr>
+</tbody></table>
+<p class="key">SSO is the experience. SAML and OIDC authenticate. OAuth authorizes. SCIM manages the account lifecycle.</p>
+</div>
+</details>
+
+<details>
+<summary>REST API <small>What happens on a PUT request</small></summary>
+<div class="bd">
+<p><b>Scenario:</b> Change an employee's department from Engineering to Geoscience in Okta.</p>
+<pre><button class="cp" type="button">Copy</button><code>curl -X PUT 'https://example.okta.com/api/v1/users/00u123' \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"profile":{"firstName":"Jane","lastName":"Smith","email":"jane@aigeo.com","login":"jane@aigeo.com","department":"Geoscience"}}'</code></pre>
+<h4>Flow</h4>
+<ol class="f"><li>Client builds method, endpoint, headers, JSON</li><li>DNS, TCP, TLS</li><li>Gateway / server routes request</li><li>Validates token</li><li>Checks scopes and permissions</li><li>Validates schema</li><li>Finds user, applies update</li><li>Persists data</li><li>Returns 200 OK with updated profile</li></ol>
+<h4>Methods</h4>
+<dl><dt>PUT</dt><dd>Replaces the resource representation</dd><dt>PATCH</dt><dd>Partial update</dd><dt>POST</dt><dd>Often creates; can run other operations</dd><dt>Okta Users API</dt><dd>POST for partial profile update, PUT for full replace. Do not assume PATCH is supported.</dd></dl>
+<h4>Idempotency</h4>
+<p>Setting department to Geoscience five times has the same result as once. Incrementing a license count five times does not.</p>
+<h4>Status codes</h4>
+<table class="stack"><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>200</td><td>Success</td></tr><tr><td>400</td><td>Invalid request</td></tr><tr><td>401</td><td>Not authenticated</td></tr><tr><td>403</td><td>Authenticated, not allowed</td></tr><tr><td>404</td><td>Not found</td></tr><tr><td>409</td><td>Conflict</td></tr><tr><td>429</td><td>Rate limited</td></tr><tr><td>500</td><td>Server error</td></tr><tr><td>Timeout</td><td>Outcome unknown: check state before retrying</td></tr>
+</tbody></table>
+<h4>Combined scenario</h4>
+<ol class="f"><li>HR department change</li><li>Webhook or polling</li><li>REST API updates Okta over HTTPS</li><li>Group rules / RBAC</li><li>SCIM pushes downstream</li><li>Slack login via SAML + MFA</li><li>Session</li></ol>
+</div>
+</details>
+</section>
+
+<section id="iam" data-g="id">
+<h2>1. Identity and access management</h2>
+<details>
+<summary>New geologist onboarding <small>HR to app access</small></summary>
+<div class="bd">
+<ol class="f"><li>HR record (source of truth)</li><li>Okta Universal Directory</li><li>Attribute mapping</li><li>Dynamic group rules</li><li>App assignment / RBAC</li><li>SCIM or API provisioning</li><li>Authentication + MFA</li><li>SAML / OIDC access</li></ol>
+<dl><dt>RBAC</dt><dd>Geologist role grants database access</dd><dt>ABAC</dt><dd>Department, compliant device and approved location decide access</dd></dl>
+<h4>OIDC / OAuth with PKCE</h4>
+<ol class="f"><li>App sends authorization request</li><li>Okta returns authorization code</li><li>App sends code + PKCE verifier</li><li>Okta returns ID + access tokens</li><li>API call with access token</li><li>Authorized response</li></ol>
+<dl><dt>ID token</dt><dd>Identifies the user</dd><dt>Access token</dt><dd>Authorizes API calls</dd><dt>Refresh token</dt><dd>Gets new access tokens</dd><dt>Scope</dt><dd>Defines allowed access</dd><dt>Claims</dt><dd>Statements about the user</dd></dl>
+<h4>User transferred but kept old access</h4>
+<ul class="t"><li>HR attributes</li><li>Profile mappings</li><li>Group rules</li><li>Direct (non-group) assignments</li><li>SCIM push status</li><li>Existing sessions</li></ul>
+</div>
+</details>
+</section>
+
+<section id="mac" data-g="ep">
+<h2>2. macOS endpoint engineering</h2>
+<details>
+<summary>New Mac shipped to Zambia <small>Zero-touch ADE enrollment</small></summary>
+<div class="bd">
+<ol class="f"><li>Reseller registers device</li><li>ABM assigns to Jamf</li><li>Setup Assistant contacts Apple</li><li>ADE enrollment config</li><li>Jamf PreStage</li><li>MDM identity issued</li><li>Profiles and policies</li><li>Inventory and compliance</li></ol>
+<h4>APNs flow</h4>
+<ol class="f"><li>Jamf sends push</li><li>APNs wakes Mac</li><li>Mac checks in over HTTPS</li><li>Jamf delivers command / profile</li><li>Mac reports result</li></ol>
+<p>APNs does not carry the profile. It only tells the Mac to check in.</p>
+<dl><dt>Profile</dt><dd>Enforces settings</dd><dt>Jamf policy</dt><dd>Runs actions</dd><dt>MDM command</dt><dd>Requests an operation</dd><dt>DDM</dt><dd>Device evaluates declared state locally</dd><dt>Smart group</dt><dd>Dynamic device grouping</dd><dt>Extension attribute</dt><dd>Custom inventory field</dd></dl>
+<h4>Enrollment fails</h4>
+<ul class="t"><li>Apple service connectivity, DNS, TLS</li><li>ABM assignment and Jamf sync</li><li>PreStage scope</li><li>Enrollment logs</li></ul>
+</div>
+</details>
+</section>
+
+<section id="win" data-g="ep">
+<h2>3. Windows endpoint engineering</h2>
+<details>
+<summary>New Dell laptop <small>Autopilot to Intune</small></summary>
+<div class="bd">
+<ol class="f"><li>Dell OEM registration</li><li>Windows OOBE</li><li>Autopilot identifies device + profile</li><li>Entra ID auth / device join</li><li>Intune enrollment</li><li>ESP tracks required apps and settings</li><li>BitLocker, apps, compliance</li></ol>
+<dl><dt>Hardware hash</dt><dd>Identifies traditional Autopilot devices</dd><dt>TPM</dt><dd>Protects keys</dd><dt>Win32 package</dt><dd>Deploys software</dd><dt>Detection rule</dt><dd>Confirms install succeeded</dd></dl>
+<h4>Apple and Microsoft equivalents</h4>
+<table class="stack"><thead><tr><th>Apple</th><th>Microsoft</th></tr></thead><tbody>
+<tr><td>ABM registration</td><td>Autopilot registration</td></tr><tr><td>ADE</td><td>Autopilot provisioning</td></tr><tr><td>Jamf</td><td>Intune</td></tr><tr><td>Setup Assistant</td><td>OOBE</td></tr><tr><td>FileVault</td><td>BitLocker</td></tr><tr><td>Secure Enclave</td><td>TPM</td></tr><tr><td>Self Service</td><td>Company Portal</td></tr><tr><td>Smart groups</td><td>Dynamic device groups</td></tr>
+</tbody></table>
+<h4>Device reuse</h4>
+<ol class="f"><li>Confirm retention / backup</li><li>Revoke access</li><li>Wipe / reset</li><li>Initial setup</li><li>ADE / Autopilot</li><li>Baseline</li></ol>
+<p>Modern provisioning does not need golden images.</p>
+<h4>ESP stuck</h4>
+<ul class="t"><li>App dependencies and detection rules</li><li>Install context (system vs user)</li><li>Intune Management Extension logs</li><li>Network</li></ul>
+</div>
+</details>
+</section>
+
+<section id="deploy" data-g="ep">
+<h2>4. Endpoint configuration and app deployment</h2>
+<details>
+<summary>Deploying CrowdStrike to Macs <small>Package to verified sensor</small></summary>
+<div class="bd">
+<ol class="f"><li>Get and verify package</li><li>Deploy system extension + PPPC profiles</li><li>Pilot smart group</li><li>Jamf install policy</li><li>Sensor registration / connectivity</li><li>Verify health</li><li>Phased rollout</li></ol>
+<dl><dt>TCC</dt><dd>Controls access to protected resources</dd><dt>PPPC</dt><dd>MDM-managed TCC permissions</dd><dt>Full Disk Access</dt><dd>Read protected files</dd><dt>System extension</dt><dd>Integrates with the OS</dd><dt>Signing</dt><dd>Proves publisher and integrity</dd><dt>Notarization</dt><dd>Apple security check</dd><dt>LaunchDaemon</dt><dd>System-level process</dd><dt>LaunchAgent</dt><dd>User-session process</dd></dl>
+<p class="key">Installed is not the same as working. The binary can exist while the extension is inactive or telemetry is missing.</p>
+<h4>Commands</h4>
+<pre><button class="cp" type="button">Copy</button><code>profiles status -type enrollment
+systemextensionsctl list
+pkgutil --pkgs
+launchctl list
+ps aux
+log show
+fdesetup status</code></pre>
+<h4>Sensor inactive</h4>
+<ul class="t"><li>Permissions (PPPC / FDA)</li><li>Extension approved and active</li><li>Registration, processes, connectivity</li><li>Vendor logs</li></ul>
+</div>
+</details>
+</section>
+
+<section id="pki" data-g="id">
+<h2>5. Cryptography, certificates and PKI</h2>
+<details>
+<summary>TLS 1.3 handshake <small>Trusted encrypted connection</small></summary>
+<div class="bd">
+<ol class="f"><li>Client Hello + key share</li><li>Server Hello + key share</li><li>Certificate + proof of private key</li><li>Client validates trust, hostname, validity</li><li>Session keys derived, handshake confirmed</li><li>Encrypted HTTP</li></ol>
+<h4>Chain of trust</h4>
+<ol class="f"><li>Trusted root CA</li><li>Intermediate CA</li><li>Server certificate</li></ol>
+<dl><dt>Symmetric</dt><dd>Shared key</dd><dt>Asymmetric</dt><dd>Public / private key pair</dd><dt>Hash</dt><dd>Fixed digest</dd><dt>Signature</dt><dd>Proves authenticity and integrity</dd><dt>Certificate</dt><dd>Binds identity to public key</dd><dt>CSR</dt><dd>Certificate request</dd><dt>SCEP</dt><dd>Automated certificate enrollment</dd><dt>mTLS</dt><dd>Both sides present certificates</dd></dl>
+<p><b>Where it shows up:</b> SAML signing, MDM device identity, APNs, enterprise Wi-Fi, HTTPS, package signing.</p>
+<p><b>TLS inspection breaks an app:</b> check the certificate chain, proxy behavior, trust store and the vendor's network requirements.</p>
+</div>
+</details>
+</section>
+
+<section id="zt" data-g="id">
+<h2>6. Endpoint security and Zero Trust</h2>
+<details>
+<summary>Valid credentials are not enough <small>Device posture decides</small></summary>
+<div class="bd">
+<p>User has valid credentials and MFA, but the device is unmanaged or noncompliant. Policy denies access to sensitive data.</p>
+<dl><dt>Zero Trust</dt><dd>Every access evaluated explicitly</dd><dt>Device trust</dt><dd>Identifies the device</dd><dt>Posture</dt><dd>Evaluates its security state</dd><dt>Conditional access</dt><dd>Evaluates conditions</dd><dt>Least privilege</dt><dd>Minimum access</dd><dt>EDR</dt><dd>Detect, investigate, respond</dd><dt>EPP</dt><dd>Prevent malicious activity</dd><dt>ZTNA</dt><dd>Controls private resource access</dd></dl>
+<h4>EDR incident</h4>
+<ol class="f"><li>Detection</li><li>Investigation</li><li>Containment</li><li>Eradication</li><li>Recovery</li><li>Prevention</li></ol>
+<h4>Passkeys (FIDO2 / WebAuthn)</h4>
+<ol class="f"><li>Registration creates key pair</li><li>Service stores public key</li><li>Login: authenticator signs challenge</li><li>Service verifies signature</li></ol>
+<p>WebAuthn binds the credential to the relying party, which blocks phishing sites from using it.</p>
+<p class="key">MDM manages. EDR protects. IAM controls access.</p>
+</div>
+</details>
+</section>
+
+<section id="tf" data-g="iac">
+<h2>7. Infrastructure as code: Terraform</h2>
+<details>
+<summary>Create an Okta group <small>Plan and apply</small></summary>
+<div class="bd">
+<pre><button class="cp" type="button">Copy</button><code>resource "okta_group" "geoscience" {
+  name        = "Geoscience"
+  description = "Geoscience department users"
+}</code></pre>
+<ol class="f"><li>Write config</li><li>terraform init</li><li>terraform plan</li><li>Review changes</li><li>terraform apply</li><li>Provider calls Okta API</li><li>State updated</li></ol>
+<dl><dt>Configuration</dt><dd>Desired state</dd><dt>State</dt><dd>Mapping of config to real objects</dd><dt>Actual infra</dt><dd>Remote objects</dd><dt>Provider</dt><dd>Talks to the API</dd><dt>Resource</dt><dd>Managed object</dd><dt>Data source</dt><dd>Read-only lookup</dd><dt>Backend</dt><dd>Where state is stored</dd><dt>Locking</dt><dd>Blocks concurrent changes where supported</dd><dt>Module</dt><dd>Reusable config</dd><dt>Drift</dt><dd>Real state differs from config</dd></dl>
+<h4>Drift example</h4>
+<p>Someone renames Geoscience to Geology in the Okta console. Next <code>plan</code> proposes renaming it back. <code>apply</code> reconciles.</p>
+<p><b>Declarative vs imperative:</b> Terraform describes the end result; a Python script describes the steps.</p>
+<p><b>Group exists but isn't in state:</b> investigate, then <code>terraform import</code> where appropriate.</p>
+</div>
+</details>
+</section>
+
+<section id="git" data-g="iac">
+<h2>8. Git and CI/CD</h2>
+<details>
+<summary>Jamf password policy 12 to 16 characters <small>Config to production</small></summary>
+<div class="bd">
+<ol class="f"><li>main</li><li>Feature branch</li><li>Commit / push</li><li>Pull request</li><li>CI: format, validate, security, plan</li><li>Approval / merge</li><li>CD: apply</li><li>Pilot validation</li></ol>
+<dl><dt>Commit</dt><dd>Recorded change</dd><dt>Branch</dt><dd>Independent line of work</dd><dt>PR</dt><dd>Review request</dd><dt>Runner</dt><dd>Executes jobs</dd><dt>Workflow</dt><dd>Defines automation</dd><dt>Secret</dt><dd>Protected credential</dd><dt>Continuous delivery</dt><dd>Always deployable</dd><dt>Continuous deployment</dt><dd>Deploys automatically</dd><dt>Rollback</dt><dd>Restore known-good config</dd></dl>
+<p><b>Change breaks authentication:</b> revert the Git change, review the plan, apply, verify. Endpoints may still need separate remediation.</p>
+<p>Your Henley RAG and Davis Books projects are relevant examples here.</p>
+</div>
+</details>
+</section>
+
+<section id="auto" data-g="ob">
+<h2>9. Automation and resilient workflows</h2>
+<details>
+<summary>Onboarding automation with partial failure <small>Retry, backoff, reconcile</small></summary>
+<div class="bd">
+<ol class="f"><li>HR event</li><li>Validate employee data</li><li>Provisioning API call</li><li>Success: continue, verify all accounts</li><li>Failure: retry / escalate, log it</li></ol>
+<dl><dt>Webhook</dt><dd>HTTP push notification</dd><dt>Polling</dt><dd>Periodic check</dd><dt>Idempotency</dt><dd>Safe to repeat, no duplicates</dd><dt>Backoff</dt><dd>Longer waits between retries</dd><dt>Jitter</dt><dd>Randomized timing</dd><dt>Queue</dt><dd>Holds pending work</dd><dt>Dead-letter queue</dt><dd>Stores repeated failures</dd><dt>Reconciliation</dt><dd>Compare expected vs actual</dd><dt>Correlation ID</dt><dd>Tracks one transaction across systems</dd></dl>
+<h4>429 handling</h4>
+<ol class="f"><li>429</li><li>Wait 1s</li><li>Wait 2s</li><li>Wait 4s</li><li>Success</li></ol>
+<p>Honor vendor retry headers, cap retries, add jitter.</p>
+<dl><dt>Bash</dt><dd>macOS / Linux</dd><dt>Python</dt><dd>APIs and data</dd><dt>PowerShell</dt><dd>Windows / Graph</dd></dl>
+<p class="key">Timeout after creating a Google account: query the downstream state before retrying.</p>
+</div>
+</details>
+</section>
+
+<section id="obs" data-g="ob">
+<h2>10. Observability and fleet monitoring</h2>
+<details>
+<summary>Unhealthy endpoint detection <small>Telemetry to ticket</small></summary>
+<div class="bd">
+<ol class="f"><li>Jamf inventory</li><li>CrowdStrike health</li><li>osquery OS state</li><li>Collect telemetry</li><li>Datadog: normalize / correlate</li><li>Dashboard + alert / Jira ticket</li></ol>
+<dl><dt>Metric</dt><dd>EDR coverage %</dd><dt>Log</dt><dd>"extension rejected", "startup failed"</dd><dt>Trace</dt><dd>Onboarding → Okta API → Google API → Slack API failure</dd><dt>SLI</dt><dd>Measured indicator</dd><dt>SLO</dt><dd>Target</dd><dt>SLA</dt><dd>Commitment</dd><dt>MTTR</dt><dd>Time to restore</dd></dl>
+<pre><button class="cp" type="button">Copy</button><code>SELECT name, version FROM apps WHERE name = 'Google Chrome.app';</code></pre>
+<h4>Jamf shows 300, CrowdStrike shows 280</h4>
+<p>Before saying 20 are unprotected, reconcile identifiers, enrollment, duplicate or retired records, sensor health and last-seen dates.</p>
+</div>
+</details>
+</section>
+
+<section id="patch" data-g="ep">
+<h2>11. Packaging, patching and self-service</h2>
+<details>
+<summary>Chrome update <small>Vendor release to compliance</small></summary>
+<div class="bd">
+<ol class="f"><li>Vendor release</li><li>AutoPkg recipe</li><li>Validate publisher, integrity, version</li><li>Jamf package / policy</li><li>Pilot</li><li>Phased prod / Self Service</li><li>Verify inventory, remediate</li></ol>
+<dl><dt>AutoPkg</dt><dd>Fetches and prepares packages</dd><dt>Nudge</dt><dd>Prompts OS updates</dd><dt>Santa</dt><dd>Binary authorization</dd><dt>osquery</dt><dd>SQL queries on OS state</dd><dt>Self Service</dt><dd>Approved installs without admin rights</dd><dt>CVE</dt><dd>Vulnerability ID</dd><dt>CVSS</dt><dd>Severity score</dd><dt>Compensating control</dt><dd>Alternate protection</dd><dt>EOL / EOS</dt><dd>Lifecycle end / support end</dd></dl>
+<p><b>Only 90% patched:</b> segment failures by OS version, network, disk space, error code and whether the app was running.</p>
+</div>
+</details>
+</section>
+
+<section id="gws" data-g="sa">
+<h2>12. Google Workspace</h2>
+<details>
+<summary>Provisioning, OUs, groups <small>Okta to Google</small></summary>
+<div class="bd">
+<ol class="f"><li>Okta identity</li><li>Provisioning connector / API</li><li>Google directory account</li><li>OU policy</li><li>Groups / access</li><li>License</li><li>SSO</li></ol>
+<p><b>OUs</b> are a policy hierarchy: AIGeo → Employees, Contractors, Admins; Employees → Field staff. One OU per user.</p>
+<p><b>Groups</b> are many per user (e.g. Geoscience and Project Zambia) and can also drive some service settings.</p>
+<h4>GAM / Python against Directory API</h4>
+<ol class="f"><li>OAuth</li><li>Scopes</li><li>Directory API</li><li>JSON</li><li>Pagination</li><li>Transform</li></ol>
+<dl><dt>Domain-wide delegation</dt><dd>Service account impersonates users for approved scopes. Keep tightly restricted.</dd><dt>Break-glass admin</dt><dd>Independent of Okta federation, strong MFA, monitored, documented recovery</dd></dl>
+</div>
+</details>
+</section>
+
+<section id="saas" data-g="sa">
+<h2>13. SaaS lifecycle and license automation</h2>
+<details>
+<summary>Unused licenses <small>Reconcile and reclaim</small></summary>
+<div class="bd">
+<ol class="f"><li>Vendor API: seats + usage</li><li>Okta employee status</li><li>Reconcile on stable IDs</li><li>Flag inactive, terminated, duplicate</li><li>Owner validates</li><li>Reclaim</li><li>Renewal planning</li></ol>
+<h4>Worked example</h4>
+<table class="stack"><thead><tr><th>Input</th><th>Value</th></tr></thead><tbody>
+<tr><td>Seats</td><td>300</td></tr><tr><td>Active</td><td>230</td></tr><tr><td>Price</td><td>$25 / seat / month</td></tr><tr><td>Utilization</td><td>76.7%</td></tr><tr><td>Possibly unused</td><td>70</td></tr><tr><td>Potential annual savings</td><td>$21,000 (subject to contract terms)</td></tr>
+</tbody></table>
+<p><b>No Okta login in 90 days but vendor shows usage:</b> check persistent sessions, alternate login paths and API activity.</p>
+</div>
+</details>
+</section>
+
+<section id="mcp" data-g="sa">
+<h2>14. AI tooling and MCP</h2>
+<details>
+<summary>Employee asks Claude for internal data <small>MCP request path</small></summary>
+<div class="bd">
+<ol class="f"><li>Employee asks Claude</li><li>Host application</li><li>Model decides a tool is needed</li><li>MCP client invokes tool</li><li>MCP server exposes capability</li><li>Internal API returns authorized data</li><li>Claude writes the response</li></ol>
+<dl><dt>MCP host</dt><dd>Manages the user experience</dd><dt>MCP client</dt><dd>Holds the connection</dd><dt>MCP server</dt><dd>Exposes tools, resources, prompts</dd><dt>RAG</dt><dd>Retrieves outside context</dd><dt>Embeddings</dt><dd>Numeric representations of text</dd><dt>Vector DB</dt><dd>Similarity search</dd><dt>Prompt injection</dt><dd>Untrusted content trying to steer the model</dd></dl>
+<p><b>REST vs MCP vs RAG:</b> REST is programmatic access. MCP is a standard way for AI to discover and call capabilities. RAG retrieves relevant context. An MCP server can call REST APIs and expose RAG search.</p>
+<p><b>Enterprise rollout:</b> MDM deployment, approved auth, integration restrictions, credential protection, least privilege, data handling. Henley RAG is a relevant example.</p>
+</div>
+</details>
+</section>
+
+<section id="net" data-g="nw">
+<h2>15. Distributed systems and remote sites</h2>
+<details>
+<summary>Zambia field office <small>Caching on a shared link</small></summary>
+<div class="bd">
+<table class="stack"><thead><tr><th>Setup</th><th>Internet traffic</th><th>Theoretical time</th></tr></thead><tbody>
+<tr><td>20 Macs × 5 GB, no cache, 50 Mbps</td><td>100 GB</td><td>4.44 h</td></tr>
+<tr><td>Shared cache</td><td>5 GB</td><td>0.22 h</td></tr>
+</tbody></table>
+<p>Excludes overhead and local distribution. Apple Content Caching and Windows Delivery Optimization cut repeated downloads.</p>
+<dl><dt>Bandwidth</dt><dd>Capacity</dd><dt>Throughput</dt><dd>Achieved rate</dd><dt>Latency / RTT</dt><dd>Delay / round trip</dd><dt>Jitter</dt><dd>Variation in delay</dd><dt>QoS</dt><dd>Traffic priority</dd><dt>Eventual consistency</dt><dd>Systems converge over time</dd><dt>Graceful degradation</dt><dd>Core functions keep working</dd><dt>Blast radius</dt><dd>Scope of impact</dd><dt>Canary</dt><dd>Representative pilot</dd><dt>Fail-open / closed</dt><dd>Permit / deny on failure</dd></dl>
+<h4>Offline device</h4>
+<ol class="f"><li>Local work continues</li><li>Pending work retained</li><li>Reconnect / check-in</li><li>Reconcile</li></ol>
+<p><b>No Jamf check-in for 48 hours:</b> separate expected offline time, MDM failure, device failure and security incident.</p>
+</div>
+</details>
+</section>
+
+<section id="eco" data-g="nw">
+<h2>16. The whole ecosystem</h2>
+<details>
+<summary>How it connects <small>One view</small></summary>
+<div class="bd">
+<h4>Identity path</h4>
+<ol class="f"><li>HR</li><li>API / webhook</li><li>Okta</li><li>Google Workspace + SaaS</li></ol>
+<h4>Endpoint path</h4>
+<ol class="f"><li>GitHub / Terraform</li><li>Provider APIs, CI/CD</li><li>Jamf + Intune</li><li>macOS + Windows</li><li>CrowdStrike / osquery / Datadog</li><li>Remediation + alerts (Python, Bash, PowerShell, Jira)</li></ol>
+<p><b>Underneath all of it:</b> DNS, DHCP, TCP/IP, TLS, HTTPS, REST.</p>
+</div>
+</details>
+</section>
+
+<section id="check">
+<h2>Can you walk through each one?</h2>
+<div class="prog"><div><i id="pb"></i></div><b id="pt">0 / 20</b></div>
+<ul>
+<li><label><input type="checkbox" id="c1"><span>Networking: webpage access</span></label></li>
+<li><label><input type="checkbox" id="c2"><span>SAML: Slack login via Okta</span></label></li>
+<li><label><input type="checkbox" id="c3"><span>OIDC/OAuth: login and API access</span></label></li>
+<li><label><input type="checkbox" id="c4"><span>SCIM: provisioning and termination</span></label></li>
+<li><label><input type="checkbox" id="c5"><span>REST: PUT request</span></label></li>
+<li><label><input type="checkbox" id="c6"><span>macOS: ADE enrollment</span></label></li>
+<li><label><input type="checkbox" id="c7"><span>MDM/APNs: profile delivery</span></label></li>
+<li><label><input type="checkbox" id="c8"><span>Windows: Autopilot</span></label></li>
+<li><label><input type="checkbox" id="c9"><span>Endpoint security: CrowdStrike deploy</span></label></li>
+<li><label><input type="checkbox" id="c10"><span>PKI/TLS: trusted encrypted connection</span></label></li>
+<li><label><input type="checkbox" id="c11"><span>Zero Trust: valid credentials not enough</span></label></li>
+<li><label><input type="checkbox" id="c12"><span>Terraform: plan and apply</span></label></li>
+<li><label><input type="checkbox" id="c13"><span>Git/CI/CD: config to production</span></label></li>
+<li><label><input type="checkbox" id="c14"><span>Automation: partial failures</span></label></li>
+<li><label><input type="checkbox" id="c15"><span>Observability: unhealthy endpoint</span></label></li>
+<li><label><input type="checkbox" id="c16"><span>Software management: updates</span></label></li>
+<li><label><input type="checkbox" id="c17"><span>Google Workspace: provisioning, licensing, access</span></label></li>
+<li><label><input type="checkbox" id="c18"><span>SaaS: unused licenses</span></label></li>
+<li><label><input type="checkbox" id="c19"><span>MCP/AI: external retrieval</span></label></li>
+<li><label><input type="checkbox" id="c20"><span>Distributed systems: intermittent connectivity</span></label></li>
+</ul>
+</section>
+
+<section id="refs">
+<h2>Official references</h2>
+<ul>
+<li><a href="https://developer.okta.com/docs/">Okta developer docs</a></li>
+<li><a href="https://support.apple.com/guide/deployment/welcome/web">Apple Platform Deployment guide</a></li>
+<li><a href="https://learn.jamf.com/">Jamf Learning Hub</a></li>
+<li><a href="https://learn.microsoft.com/en-us/intune/">Microsoft Intune docs</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/docs">Terraform docs</a></li>
+<li><a href="https://docs.github.com/en/actions">GitHub Actions docs</a></li>
+<li><a href="https://docs.datadoghq.com/">Datadog docs</a></li>
+<li><a href="https://developers.google.com/workspace/admin">Google Workspace Admin SDK</a></li>
+<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></li>
+</ul>
+</section>
+</main>
+</div>
+<footer><div class="w">Built from the December 14, 2026 interview prep session. Examples are illustrative, not confirmed AIGeo configurations.</div></footer>
+
+<script>
+{
+const ds=[...document.querySelectorAll('main details')];
+const ex=document.getElementById('ex');
+ex.addEventListener('click',()=>{const open=ex.textContent==='Open all';ds.forEach(d=>d.open=open);ex.textContent=open?'Close all':'Open all'});
+const q=document.getElementById('q'),nr=document.getElementById('nr');
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let n=0;
+document.querySelectorAll('main section').forEach(s=>{if(s.id==='check'||s.id==='refs'){s.classList.toggle('hide',!!v);return}
+let any=false;s.querySelectorAll('details').forEach(d=>{const m=!v||d.textContent.toLowerCase().includes(v);d.classList.toggle('hide',!m);if(m){any=true;n++;if(v)d.open=true}});s.classList.toggle('hide',!any)});
+nr.style.display=v&&!n?'block':'none'});
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{const t=b.parentElement.querySelector('code').textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select to copy'}setTimeout(()=>b.textContent='Copy',1500)}));
+const K='aigeo-check-v1';let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const cb=[...document.querySelectorAll('#check input')];
+const upd=()=>{const n=cb.filter(c=>c.checked).length;document.getElementById('pb').style.width=(n/cb.length*100)+'%';document.getElementById('pt').textContent=n+' / '+cb.length};
+cb.forEach(c=>{c.checked=!!st[c.id];c.addEventListener('change',()=>{st[c.id]=c.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}upd()})});
+upd();
+}
+</script>
+
+<script>
+{
+const links=[...document.querySelectorAll('.rail a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));
+}
+</script>
+
+<script>
+{
+const links=[...document.querySelectorAll('.rail a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));
+}
+</script>
+
+<script>
+{
+const links=[...document.querySelectorAll('.rail a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
